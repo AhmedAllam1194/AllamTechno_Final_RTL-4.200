@@ -1,0 +1,68 @@
+
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e5e7eb;
+  --brand:#5b8dff; --brand2:#6a5bff;
+}
+html[data-theme="dark"]{--bg:#0f172a;--card:#111827;--text:#e5e7eb;--muted:#94a3b8;--line:#1f2937}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Kufi Arabic",Tahoma}
+.app{display:flex;min-height:100dvh;background:var(--bg);color:var(--text)}
+/* menu right fixed */
+.menu{width:280px;background:linear-gradient(180deg,#ffffff, #f8fafc);border-left:1px solid var(--line);padding:14px;position:sticky;top:0;height:100dvh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.brand-logo{width:44px;height:44px;border-radius:12px;box-shadow:0 8px 24px rgba(91,141,255,.25)}
+.brand-text .b1{font-weight:900}
+.brand-text .b2{font-size:12px;color:var(--muted)}
+.nav{display:grid;gap:8px}
+.nav-item{width:100%;text-align:right;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;cursor:pointer}
+.nav-item.active,.nav-item:hover{border-color:var(--brand)}
+.nav-item.danger{color:#ef4444}
+.nav-group .nav-sub{display:none;padding:6px 6px 0 0}
+.nav-group.open .nav-sub{display:block;animation:slide .25s ease}
+@keyframes slide{from{opacity:.3;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.nav-sub a{display:block;padding:10px;border-radius:10px;border:1px dashed transparent;color:inherit;text-decoration:none}
+.nav-sub a:hover{background:#eef2ff;border-color:#c7d2fe}
+
+/* content */
+.content{flex:1;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px}
+.select{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:inherit}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.kpi .kpi-ic{font-size:18px}
+.kpi.ok{border-color:#16a34a22}.kpi.warn{border-color:#f59e0b22}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card .hd{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
+.card .bd{padding:12px}
+.quick-links{display:flex;gap:8px;padding:12px;border-top:1px dashed var(--line)}
+.quick-links a{text-decoration:none}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px;text-align:right}
+.searchbar{display:flex;gap:8px;margin-bottom:8px}
+.searchbar input, .searchbar select{border:1px solid var(--line); border-radius:10px; padding:8px; background:#fff}
+
+/* login */
+.login-body{background:radial-gradient(900px 480px at 20% -10%, rgba(91,141,255,.25), transparent 60%), 
+            radial-gradient(900px 480px at 110% 110%, rgba(106,91,255,.25), transparent 60%), #e9eef8}
+.login-card{width:min(520px,92%);margin:40px auto;background:rgba(255,255,255,.85);border:1px solid var(--line);
+  border-radius:22px;box-shadow:0 18px 50px rgba(2,6,23,.15);padding:18px 18px 14px;text-align:center;backdrop-filter: blur(8px)}
+.login-logo{width:92px;height:92px;border-radius:18px;margin-top:8px}
+.login-title{margin:6px 0 2px 0}
+.login-sub{margin:0;color:var(--muted);font-weight:700}
+.login-byline{margin:6px 0 10px 0;font-weight:700}
+.login-card label{display:block;text-align:right;font-weight:800;margin:6px 0 4px 0}
+.login-card input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.btn.pri{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0}
+.btn.full{width:100%;padding:12px;border-radius:12px;margin-top:10px}
+.login-foot{font-size:12px;color:var(--muted)}
+/* splash */
+.splash{position:fixed;inset:0;display:grid;place-items:center;background:rgba(2,6,23,.55);backdrop-filter: blur(8px);z-index:10000}
+.splash-card{width:min(460px,92%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;box-shadow:0 20px 60px rgba(2,6,23,.25)}
+.splash-logo{width:120px;height:120px;border-radius:18px}
+.splash-title{font-weight:900;font-size:22px;margin-top:8px}
+.splash-sub{color:var(--muted)}
+.spinner{width:26px;height:26px;border:3px solid #e5e7eb;border-top-color:var(--brand);border-radius:50%;margin:10px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

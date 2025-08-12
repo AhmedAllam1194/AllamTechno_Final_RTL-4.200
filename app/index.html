@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AllamTechno — التطبيق</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="splash" id="splash">
+  <div class="card">
+    <img class="logo" src="logo.jpg" alt="logo"/>
+    <div class="title">مرحبًا بك في AllamTechno</div>
+    <div class="sub">جار التحميل…</div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <div class="main">
+    <div class="topbar">
+      <div class="title">الرئيسية</div>
+      <div class="actions">
+        <div class="switch" id="themeToggle">الوضع: فاتح</div>
+        <div class="badge" id="greet"></div>
+        <button class="switch" onclick="logout()">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="left"><div class="ic">🏆</div>أفضل سائق / مطعم</div><div class="v" id="bestDriver">محمود / 8</div></div>
+      <div class="kpi"><div class="left"><div class="ic">⏱️</div>أرباح اليوم (دك)</div><div class="v" id="rev">6.60</div></div>
+      <div class="kpi"><div class="left"><div class="ic">🛑</div>معلق</div><div class="v" id="stPending">1</div></div>
+      <div class="kpi"><div class="left"><div class="ic">⚠️</div>قيد التنفيذ</div><div class="v" id="stProg">2</div></div>
+      <div class="kpi"><div class="left"><div class="ic">✅</div>تم التسليم</div><div class="v" id="stDone">4</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="hd">مخطط الحالة (ثري دي)</div>
+        <div class="bd"><canvas id="stateChart" height="160"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="hd">الخريطة المعاصرة</div>
+        <div class="bd"><div id="map" style="height:300px;border:1px solid var(--line);border-radius:12px"></div></div>
+      </div>
+    </div>
+
+    <div class="card" id="ordersSection" style="margin-top:12px">
+      <div class="hd">إدارة الطلبات</div>
+      <div class="bd">
+        <div class="searchbar">
+          <input id="orderSearch" placeholder="ابحث باسم العميل أو الحالة…"/>
+          <button class="btn" onclick="addOrder()">+ إضافة طلب تجريبي</button>
+        </div>
+        <table class="table" id="ordersTable">
+          <thead><tr><th>#</th><th>الشركة</th><th>الحامل</th><th>الحالة</th><th>السائق</th><th>السعر</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="logo.jpg" alt="logo"/><div class="name">AllamTechno</div>
+      <div class="caption">نظام إدارة شركة توصيل</div>
+    </div>
+
+    <div class="menu">
+      <div class="item" onclick="toggle(this)">القائمة <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="scrollToTop()">الرئيسية</a>
+      </div>
+
+      <div class="item" onclick="toggle(this)">إدارة الطلبات <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="scrollToOrders()">إدارة الطلبات</a>
+        <a href="#" onclick="alert('إسناد الطلبات: نموذج تجريبي')">إسناد الطلبات</a>
+      </div>
+
+      <div class="item" onclick="toggle(this)">السائقون <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="alert('إدارة السائقين: جدول تجريبي')">إدارة السائقين</a>
+        <a href="#" onclick="alert('جدول الشيفتات: تجريبي')">جدول الشيفتات</a>
+        <a href="#" onclick="alert('تتبع الأداء: تجريبي')">تتبع الأداء</a>
+      </div>
+
+      <div class="item" onclick="toggle(this)">المحاسبة <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="alert('حركة الحسابات (تجريبي)')">حركة الحسابات</a>
+        <a href="#" onclick="alert('العقود (تجريبي)')">العقود</a>
+      </div>
+
+      <div class="item" onclick="toggle(this)">التقارير <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="alert('تقرير اليوم')">تقرير اليوم</a>
+        <a href="#" onclick="alert('تقرير من/إلى')">تقرير من/إلى</a>
+      </div>
+
+      <div class="item" onclick="toggle(this)">إعدادات المطوّر <span>▾</span></div>
+      <div class="sub">
+        <a href="#" onclick="alert('النسخ الاحتياطي/الاستيراد التجريبي')">أدوات النسخ الاحتياطي</a>
+        <a href="#" onclick="toggleMenuSide()">تبديل مكان القائمة</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// Auth gate
+(function(){
+  const u = localStorage.getItem('at_user');
+  if(!u){ location.href = 'login.html'; }
+  document.getElementById('greet').textContent = 'مرحبًا ' + u;
+  const showSplash = new URLSearchParams(location.search).get('splash');
+  if(showSplash){ document.getElementById('splash').style.display='grid';
+    setTimeout(()=>{
+      document.getElementById('splash').style.display='none';
+      document.getElementById('app').style.display='grid';
+    },3000);
+  } else {
+    document.getElementById('app').style.display='grid';
+  }
+})();
+
+function logout(){ localStorage.removeItem('at_user'); localStorage.removeItem('at_role'); location.href='login.html'; }
+function toggle(el){ el.classList.toggle('open'); }
+function scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+function scrollToOrders(){ document.getElementById('ordersSection').scrollIntoView({behavior:'smooth'}); }
+
+// Fake data
+const orders = [
+ {id:1001, company:'مطاعم السعادة', carrier:'عميل 101', state:'assigned', driver:'محمود المصري', price:'0.5 دك'},
+ {id:1002, company:'صيدلية الشفاء', carrier:'عميل 102', state:'assigned', driver:'محمود المصري', price:'2.2 دك'},
+ {id:1003, company:'مطاعم السعادة', carrier:'عميل 103', state:'delivered', driver:'سالم الدارمي', price:'0.7 دك'},
+ {id:1004, company:'سوبرماركت البركة', carrier:'عميل 104', state:'pending', driver:'—', price:'1.1 دك'}
+];
+
+function renderOrders(list){
+  const tb = document.querySelector('#ordersTable tbody');
+  tb.innerHTML = '';
+  list.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.id}</td><td>${r.company}</td><td>${r.carrier}</td><td>${r.state}</td><td>${r.driver}</td><td>${r.price}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+document.getElementById('orderSearch').addEventListener('input', function(){
+  const q = this.value.trim();
+  if(!q){ renderOrders(orders); return; }
+  const f = orders.filter(o => Object.values(o).join(' ').includes(q));
+  renderOrders(f);
+});
+
+function addOrder(){
+  const nid = 1000 + orders.length + 1;
+  orders.push({id:nid, company:'مطاعم مثال', carrier:'عميل '+nid, state:'pending', driver:'—', price:'0.9 دك'});
+  renderOrders(orders);
+}
+
+// Chart
+function drawChart(){
+  const ctx = document.getElementById('stateChart');
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['معلق','قيد','تم'],
+      datasets:[{label:'الطلبات', data:[1,2,4]}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+}
+
+// Map
+function drawMap(){
+  const map = L.map('map').setView([29.3759,47.9774], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'Leaflet | © OSM'}).addTo(map);
+  const pts = [[29.37,48.00],[29.36,47.96],[29.34,47.98]];
+  pts.forEach(p=>L.marker(p).addTo(map));
+}
+
+drawChart();
+drawMap();
+renderOrders(orders);
+
+// Theme toggle
+const tbtn = document.getElementById('themeToggle');
+let dark = false;
+tbtn.onclick = ()=>{
+  dark = !dark;
+  if(dark){
+    document.documentElement.style.setProperty('--bg','#0f172a');
+    document.documentElement.style.setProperty('--card','#111827');
+    document.documentElement.style.setProperty('--text','#e5e7eb');
+    document.documentElement.style.setProperty('--line','#1f2937');
+    tbtn.textContent='الوضع: داكن';
+  } else {
+    document.documentElement.style.setProperty('--bg','#f7f9fc');
+    document.documentElement.style.setProperty('--card','#ffffff');
+    document.documentElement.style.setProperty('--text','#0f172a');
+    document.documentElement.style.setProperty('--line','#e5e7eb');
+    tbtn.textContent='الوضع: فاتح';
+  }
+};
+
+function toggleMenuSide(){
+  // ثابت يمين افتراضيًا، لكن نوفر خيار تبديلي بسيط: يقلب الأعمدة
+  const app = document.getElementById('app');
+  if(app.style.gridTemplateColumns === '280px 1fr'){
+     app.style.gridTemplateColumns = '1fr 280px'; // يمين
+  } else {
+     app.style.gridTemplateColumns = '280px 1fr'; // يسار
+  }
+}
+</script>
+</body>
+</html>

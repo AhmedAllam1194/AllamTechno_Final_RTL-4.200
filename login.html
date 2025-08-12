@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AllamTechno — تسجيل الدخول</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <img src="logo.png" class="login-logo" alt="logo">
+    <h1 class="login-title">AllamTechno</h1>
+    <p class="login-sub">نظام إدارة احترافي لشركات التوصيل</p>
+    <p class="login-byline">برمجة: المهندس أحمد علام</p>
+
+    <label>اسم المستخدم</label>
+    <input id="user" placeholder="اسم المستخدم" value="Ahmedallam">
+
+    <label>كلمة المرور</label>
+    <input id="pass" type="password" placeholder="••••••••" value="5781829">
+
+    <button id="doLogin" class="btn pri full">دخول</button>
+    <p class="login-foot">AllamTechno © 2025</p>
+  </div>
+
+  <script>
+    const users = {
+      "Ahmedallam": {pass:"5781829", role:"developer"},
+      "Admin": {pass:"102030405060", role:"admin"}
+    };
+    document.getElementById('doLogin').onclick = () => {
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value.trim();
+      if (users[u] && users[u].pass === p) {
+        localStorage.setItem('AT_user', JSON.stringify({u, role:users[u].role}));
+        // show splash message flag
+        localStorage.setItem('AT_showSplash', '1');
+        location.href = 'index.html';
+      } else {
+        alert('بيانات الدخول غير صحيحة');
+      }
+    };
+  </script>
+</body>
+</html>

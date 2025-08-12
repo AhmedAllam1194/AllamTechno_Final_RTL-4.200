@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AllamTechno — الرئيسية</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <!-- Splash (3s) -->
+  <div id="splash" class="splash" hidden>
+    <div class="splash-card">
+      <img src="logo.png" class="splash-logo" alt="AllamTechno"/>
+      <div class="splash-title">أهلًا بك في AllamTechno</div>
+      <div class="splash-sub">مرحبًا، يتم تهيئة النظام الآن...</div>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- Fixed RIGHT menu -->
+    <aside class="menu">
+      <div class="brand">
+        <img src="logo.png" class="brand-logo" alt="logo">
+        <div class="brand-text">
+          <div class="b1">AllamTechno</div>
+          <div class="b2">نظام إدارة شركة توصيل</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="home">الرئيسية</button>
+
+        <div class="nav-group">
+          <button class="nav-item has-children" data-toggle="orders">إدارة الطلبات</button>
+          <div class="nav-sub" id="grp-orders">
+            <a href="#" data-page="orders">قائمة الطلبات</a>
+            <a href="#" data-page="assign">إسناد الطلبات</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item has-children" data-toggle="drivers">السائقون</button>
+          <div class="nav-sub" id="grp-drivers">
+            <a href="#" data-page="drivers">إدارة السائقين</a>
+            <a href="#" data-page="shifts">جداول الشيفتات</a>
+            <a href="#" data-page="performance">تتبّع الأداء</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item has-children" data-toggle="fleet">المركبات والصيانة</button>
+          <div class="nav-sub" id="grp-fleet">
+            <a href="#" data-page="fleet">المركبات</a>
+            <a href="#" data-page="service-oil">تغيير الزيت</a>
+            <a href="#" data-page="service-fuel">بنزين</a>
+            <a href="#" data-page="service-general">صيانة عامة</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item has-children" data-toggle="finance">المحاسبة</button>
+          <div class="nav-sub" id="grp-fin">
+            <a href="#" data-page="accounts">الحسابات</a>
+            <a href="#" data-page="contracts">العقود</a>
+            <a href="#" data-page="movements">حركة الحسابات</a>
+          </div>
+        </div>
+
+        <button class="nav-item" data-page="reports">التقارير</button>
+
+        <div class="nav-group">
+          <button class="nav-item has-children" data-toggle="settings">الإعدادات</button>
+          <div class="nav-sub" id="grp-settings">
+            <a href="#" data-page="theme">إعدادات المظهر</a>
+            <a href="#" data-page="dev">إعدادات المطوّر</a>
+          </div>
+        </div>
+
+        <button id="logoutBtn" class="nav-item danger">تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="content" id="content">
+      <!-- top header -->
+      <header class="top">
+        <div class="page-title"><span id="crumb">الرئيسية</span></div>
+        <div class="actions">
+          <button id="notifBtn" class="pill">الإشعارات <span id="notifDot" class="dot"></span></button>
+          <select id="themeSwitch" class="select">
+            <option value="light">ثيم فاتح</option>
+            <option value="dark">ثيم داكن</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- KPI cards -->
+      <section class="kpis" id="kpiRow">
+        <div class="kpi"><div class="kpi-ic">🏆</div><div class="kpi-t">أفضل سائق / مطعم</div><div class="kpi-v" id="bestCell">—</div></div>
+        <div class="kpi"><div class="kpi-ic">⏱️</div><div class="kpi-t">أرباح اليوم (دك)</div><div class="kpi-v" id="revToday">0</div></div>
+        <div class="kpi warn"><div class="kpi-ic">🛑</div><div class="kpi-t">معلق</div><div class="kpi-v" id="kpiPending">0</div></div>
+        <div class="kpi warn"><div class="kpi-ic">⚠️</div><div class="kpi-t">قيد التنفيذ</div><div class="kpi-v" id="kpiInprog">0</div></div>
+        <div class="kpi ok"><div class="kpi-ic">✅</div><div class="kpi-t">تم التسليم</div><div class="kpi-v" id="kpiDone">0</div></div>
+      </section>
+
+      <!-- Chart + Map -->
+      <section class="grid2">
+        <div class="card">
+          <div class="hd">مخطط الحالة (شبه 3D)</div>
+          <canvas id="bar3d" height="220"></canvas>
+          <div class="quick-links">
+            <a href="#" data-page="report-today">تقرير اليوم</a>
+            <a href="#" data-page="report-range">تقرير من/إلى</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="hd">الخريطة المعاصرة</div>
+          <div id="map" style="height:260px"></div>
+        </div>
+      </section>
+
+      <!-- Dynamic section -->
+      <section class="card" id="dynamicArea">
+        <div class="hd"><span id="dynTitle">نظرة عامة</span></div>
+        <div class="bd" id="dynBody">
+          <p>اختر قسمًا من القائمة اليمنى لاستعراض التفاصيل.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
